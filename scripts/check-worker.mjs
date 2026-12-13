@@ -9,7 +9,7 @@ const data={near_earth_objects:{[day]:[{name:'Test asteroid',id:'1',is_potential
 let called=0;
 const upstream=async url=>{called++;assert.equal(new URL(url).hostname,'api.nasa.gov');assert.equal(new URL(url).searchParams.get('api_key'),key);assert.equal(new URL(url).searchParams.get('start_date'),day);assert.equal(new URL(url).searchParams.has('utm_source'),false);return new Response(JSON.stringify(data))};
 assert.equal(await (await handle(req('/'),env,ctx,upstream,null)).text(),'static');
-assert.deepEqual(await (await handle(req('/api/status'),env,ctx,upstream,null)).json(),{status:'ok',version:'0.3.2',nasa_configured:true});
+assert.deepEqual(await (await handle(req('/api/status'),env,ctx,upstream,null)).json(),{status:'ok',version:'0.3.3',nasa_configured:true});
 assert.equal((await handle(req('/api/nasa/neo'),{},ctx,upstream,null)).status,503);
 assert.equal((await handle(req('/api/nasa/neo?api_key=evil'),env,ctx,upstream,null)).status,400);
 assert.equal((await handle(req('/api/nasa/neo','POST'),env,ctx,upstream,null)).status,405);
@@ -21,4 +21,8 @@ const res=await handle(req('/api/nasa/neo?utm_source=chatgpt.com&start_date=1900
 const body=await res.text();assert.ok(!body.includes(key));assert.equal(JSON.parse(body).objects[0].miss_distance_km,123);
 assert.equal((await handle(req('/api/nasa/neo'),env,ctx,async()=>new Response(key,{status:429}),null)).status,502);
 assert.throws(()=>normalize({},day));
+assert.equal((await (await handle(req('/api/nasa/neo'),env,ctx,async()=>new Response('not JSON'),null)).json()).code,'NASA_NON_JSON');
+assert.equal((await (await handle(req('/api/nasa/neo'),env,ctx,async()=>new Response('{}'),null)).json()).code,'NASA_SCHEMA');
+assert.equal((await (await handle(req('/api/nasa/neo'),env,ctx,async()=>new Response(null,{status:302}),null)).json()).code,'NASA_REDIRECT');
+assert.equal((await (await handle(req('/api/nasa/neo'),env,ctx,async()=>{throw Error('network')},null)).json()).code,'NASA_NETWORK');
 console.log('PASS: assets, status, missing secret, rejected query and method, fixed upstream, response redaction, upstream failure, schema validation');
