@@ -24,3 +24,7 @@ Existing Workers deploy command remains unchanged. A small module Worker now han
 
 ### v0.3.2 API link compatibility
 Incidental client query parameters are ignored; credentials in URL parameters are rejected. NASA requests use only the configured secret and fixed UTC day. Cache identity remains independent of client query strings.
+
+## Live Space Intelligence v0.4
+Open /space.html. Existing authenticated NeoWs route unchanged except version. Eight new public endpoints under /api/space/: apod, epic, cme, flr, gst, sep, ips, hss. APOD uses NASA Science date-specific WordPress API with previous-day fallback on 404, not archived legacy API. DONKI direct CCMC seven UTC date window; EPIC latest available collection. No key sent to these public sources. Request-on-demand, independent errors, edge caching, bounded output, no upstream client-query forwarding. APOD external media limited to approved NASA hosts, source links for other media. Run node scripts/check-space.mjs; live NASA connectivity not guaranteed. No forecast or impact warning claims.
+Sources: https://api.nasa.gov/ ; https://ccmc.gsfc.nasa.gov/tools/DONKI/ ; https://epic.gsfc.nasa.gov/about/api .

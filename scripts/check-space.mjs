@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {normalizeSpace,handleSpace,routes} from '../src/space.mjs';
+assert.equal(routes.length,8);
+assert.equal(normalizeSpace('flr',[]).count,0);
+assert.equal(normalizeSpace('gst',[{gstID:'A',allKpIndex:[{kpIndex:7},{kpIndex:5}]}]).records[0].max_kp,7);
+assert.equal(normalizeSpace('apod',{title:'<b>Galaxy</b>',date:'2026-12-13',hdurl:'https://assets.science.nasa.gov/a.jpg',permalink:'https://science.nasa.gov/p'}).title,'Galaxy');
+assert.equal(normalizeSpace('epic',[{date:'2026-12-12 09:00:00',image:'epic_1b_20261212090000'}]).records[0].image,'https://epic.gsfc.nasa.gov/archive/natural/2026/12/12/jpg/epic_1b_20261212090000.jpg');
+assert.throws(()=>normalizeSpace('epic',[{}]));
+const now=new Date('2026-12-13T00:00:00Z');
+const r=await handleSpace('cme',new Request('https://example.org/api/space/cme?ref=browser'),null,async u=>{assert.equal(u,'https://ccmc.gsfc.nasa.gov/DONKI-API/get/CME?startDate=2026-12-07&endDate=2026-12-13');return new Response('[]')},null,now);
+assert.equal(r.status,200);assert.equal((await r.json()).count,0);
+const bad=await handleSpace('flr',new Request('https://example.org/api/space/flr'),null,async()=>new Response('',{status:429}),null,now);assert.equal((await bad.json()).code,'RATE_LIMIT');
+console.log('Space source fixture checks passed');

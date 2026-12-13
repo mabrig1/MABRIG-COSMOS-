@@ -9,7 +9,7 @@ const data={near_earth_objects:{[day]:[{name:'Test asteroid',id:'1',is_potential
 let called=0;
 const upstream=async url=>{called++;assert.equal(new URL(url).hostname,'api.nasa.gov');assert.equal(new URL(url).searchParams.get('api_key'),key);assert.equal(new URL(url).searchParams.get('start_date'),day);assert.equal(new URL(url).searchParams.has('utm_source'),false);return new Response(JSON.stringify(data))};
 assert.equal(await (await handle(req('/'),env,ctx,upstream,null)).text(),'static');
-assert.deepEqual(await (await handle(req('/api/status'),env,ctx,upstream,null)).json(),{status:'ok',version:'0.3.3',nasa_configured:true});
+assert.deepEqual(await (await handle(req('/api/status'),env,ctx,upstream,null)).json(),{status:'ok',version:'0.4.0',nasa_configured:true});
 assert.equal((await handle(req('/api/nasa/neo'),{},ctx,upstream,null)).status,503);
 assert.equal((await handle(req('/api/nasa/neo?api_key=evil'),env,ctx,upstream,null)).status,400);
 assert.equal((await handle(req('/api/nasa/neo','POST'),env,ctx,upstream,null)).status,405);
