@@ -1,6 +1,6 @@
 # MABRIG COSMOS — Cloudflare static-first starter
 
-Production target: https://cosmos.mabrigkorie.org (not yet connected). Scientific prototype v0.1. No npm dependencies, secrets, database, external runtime APIs or framework compilation required.
+Production target: https://cosmos.mabrigkorie.org (owner supplied; live deployment not verified by this session). Scientific prototype v0.1. No npm dependencies, secrets, database, external runtime APIs or framework compilation required.
 
 ## Deploy with Cloudflare Pages
 Workers & Pages > Create > Pages > Connect to Git. Select mabrig1/MABRIG-COSMOS- and main. Framework preset None; root repository root; build command blank (or exit 0 if required); output directory public. No environment variables. Verify pages.dev before adding cosmos.mabrigkorie.org under Custom domains. Ensure the .com zone, not .org.

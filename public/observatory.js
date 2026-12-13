@@ -4,8 +4,12 @@ const C=299792.458,AU=149597870.7, cache=new Map();let last=null, busy=false;
 const sources={
 gw:{url:()=> 'https://gwosc.org/api/v2/events?format=json&pagesize=12',home:'https://gwosc.org/api/'},
 gwv:{url:()=> 'https://gwosc.org/api/v2/event-versions?format=json&include-default-parameters=true&lastver=true&pagesize=12',home:'https://gwosc.org/api/'},
+gwr:{url:()=> 'https://gwosc.org/api/v2/runs?format=json&pagesize=12',home:'https://gwosc.org/api/'},
+nasaasset:{url:q=>'https://images-api.nasa.gov/asset/'+encodeURIComponent(q),home:'https://images.nasa.gov/'},
 nasa:{url:q=>'https://images-api.nasa.gov/search?'+new URLSearchParams({q,media_type:'image',page_size:'10'}),home:'https://images.nasa.gov/'},
 crossref:{url:q=>'https://api.crossref.org/works?'+new URLSearchParams({query:q,rows:'10',select:'DOI,title,published,container-title,type'}),home:'https://www.crossref.org/documentation/retrieve-metadata/rest-api/'},
+crossdoi:{url:q=>'https://api.crossref.org/works/'+encodeURIComponent(q),home:'https://search.crossref.org/'},
+datadoi:{url:q=>'https://api.datacite.org/dois/'+encodeURIComponent(q),home:'https://commons.datacite.org/'},
 datacite:{url:q=>'https://api.datacite.org/dois?'+new URLSearchParams({query:q,'page[size]':'10'}),home:'https://commons.datacite.org/'},
 github:{url:()=> 'https://api.github.com/repos/astroautomata/PySR',home:'https://github.com/astroautomata/PySR'},
 mean:{url:()=> '/data/desi-dr2-mean.txt',home:'https://github.com/CobayaSampler/bao_data/blob/bb0c1c9009dc76d1391300e169e8df38fd1096db/desi_bao_dr2/desi_gaussian_bao_ALL_GCcomb_mean.txt',local:true},
@@ -14,7 +18,10 @@ cov:{url:()=> '/data/desi-dr2-cov.txt',home:'https://github.com/CobayaSampler/ba
 function blackHole(m){if(!Number.isFinite(m)||m<1||m>1e11)throw Error('Enter 1–100 billion solar masses.');const r=2*6.67430e-11*1.98847e30*m/(299792458**2)/1000;return [r,r*1.5,r*3,2*r/C];}
 function safeUrl(v){try{const u=new URL(v);return u.protocol==='https:'?u.href:null}catch{return null}}
 function rowsFor(key,data){
-if(key==='gw'||key==='gwv'){if(!Array.isArray(data.results))throw Error('Unexpected GWOSC schema');return data.results.map(x=>[x.name||x.event_name||x.id||'Event',JSON.stringify(x).slice(0,600),safeUrl(x.detail_url||x.url)||'https://gwosc.org/eventapi/html/']);}
+if(key==='gw'||key==='gwv'||key==='gwr'){if(!Array.isArray(data.results))throw Error('Unexpected GWOSC schema');return data.results.map(x=>[x.name||x.event_name||x.id||'Record',JSON.stringify(x).slice(0,600),safeUrl(x.detail_url||x.url)||'https://gwosc.org/eventapi/html/']);}
+if(key==='nasaasset'){if(!Array.isArray(data.collection?.items))throw Error('Unexpected NASA asset schema');return data.collection.items.map(x=>[String(x.href||'Asset'), 'NASA asset manifest entry',safeUrl(x.href)]);}
+if(key==='crossdoi')return rowsFor('crossref',{message:{items:[data.message]}});
+if(key==='datadoi')return rowsFor('datacite',{data:[data.data]});
 if(key==='nasa'){if(!Array.isArray(data.collection?.items))throw Error('Unexpected NASA schema');return data.collection.items.map(x=>{const d=x.data?.[0]||{};return [d.title||'NASA record',String(d.date_created||'')+' • '+String(d.center||'')+' • '+String(d.description||'').slice(0,220),d.nasa_id?'https://images.nasa.gov/details/'+encodeURIComponent(d.nasa_id):'https://images.nasa.gov/'];});}
 if(key==='crossref'){if(!Array.isArray(data.message?.items))throw Error('Unexpected Crossref schema');return data.message.items.map(x=>[x.title?.[0]||x.DOI||'Untitled',String(x['container-title']?.[0]||'')+' • '+String(x.published?.['date-parts']?.[0]?.join('-')||'')+' • '+String(x.type||''),x.DOI?'https://doi.org/'+x.DOI:null]);}
 if(key==='datacite'){if(!Array.isArray(data.data))throw Error('Unexpected DataCite schema');return data.data.map(x=>{const a=x.attributes||{};return [a.titles?.[0]?.title||a.doi||'Untitled',String(a.publisher||'')+' • '+String(a.publicationYear||'')+' • '+String(a.types?.resourceTypeGeneral||''),a.doi?'https://doi.org/'+a.doi:null]});}
@@ -26,7 +33,7 @@ const $=id=>document.getElementById(id),fmt=x=>Number(x).toLocaleString('en-US',
 function el(tag,txt){const n=document.createElement(tag);if(txt!==undefined)n.textContent=String(txt);return n}
 function displayRows(key,data){const root=$('results');root.replaceChildren();if(sources[key].local){root.append(el('pre',data));return}
 const rows=rowsFor(key,data);if(!rows.length){root.append(el('p','No records returned.'));return}for(const [title,desc,url] of rows.slice(0,12)){const d=el('article');d.className='result';const href=safeUrl(url);if(href){const a=el('a',title);a.href=href;a.target='_blank';a.rel='noopener noreferrer';d.append(a)}else d.append(el('strong',title));d.append(el('p',desc));root.append(d)}}
-function sourceChanged(){$('sourceLink').href=sources[$('source').value].home;$('topic').disabled=!['nasa','crossref','datacite'].includes($('source').value);$('results').replaceChildren();$('download').disabled=true;last=null;$('network').textContent='Ready — select Retrieve data.'}
+function sourceChanged(){$('sourceLink').href=sources[$('source').value].home;$('topic').disabled=!['nasa','nasaasset','crossref','crossdoi','datacite','datadoi'].includes($('source').value);$('results').replaceChildren();$('download').disabled=true;last=null;$('network').textContent='Ready — select Retrieve data.'}
 async function retrieve(){if(busy)return;busy=true;$('fetch').disabled=true;$('source').disabled=true;$('download').disabled=true;last=null;$('results').replaceChildren();const key=$('source').value,s=sources[key],q=$('topic').value.trim().slice(0,100)||'cosmology',url=s.url(q);$('network').textContent='Retrieving from '+s.home+' …';const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
 try{let item=cache.get(url),cached=!!item&&Date.now()-item.time<600000;if(!cached){const response=await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!response.ok)throw Error('HTTP '+response.status);const raw=await response.text();if(raw.length>2000000)throw Error('Response exceeds safety limit');item={data:s.local?raw:JSON.parse(raw),time:Date.now(),url};}displayRows(key,item.data);cache.set(url,item);if(cache.size>24)cache.delete(cache.keys().next().value);last={source:key,url,retrieved_at:new Date(item.time).toISOString(),response:item.data};$('download').disabled=false;$('network').textContent=(s.local?'Bundled source snapshot':cached?'Cached response':'Live response')+' • retrieved '+last.retrieved_at;}
 catch(e){$('network').textContent='Source unavailable ('+String(e.message).slice(0,140)+'). Use Open original source, try later, or select bundled DESI data.';}
