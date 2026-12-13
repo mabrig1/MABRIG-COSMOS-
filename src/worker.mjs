@@ -13,9 +13,13 @@ export async function handle(request,env,ctx,fetcher=fetch,cache=globalThis.cach
  const url=new URL(request.url),path=url.pathname;
  if(path!=="/api"&&!path.startsWith("/api/"))return env.ASSETS.fetch(request);
  if(request.method!=="GET")return json({error:"Method not allowed"},405);
- if(url.search)return json({error:"Query parameters are not supported"},400);
+ // Ignore incidental browser/link tracking parameters. Never forward any client query.
+// Explicitly reject credential-like query names to discourage keys in URLs.
+for(const name of url.searchParams.keys()){
+ if(/^(?:api[-_]?key|nasa[-_]?api[-_]?key|key|token|access[-_]?token|authorization|secret)$/i.test(name))return json({error:"Do not put credentials in URLs. Configure the Cloudflare secret instead."},400);
+}
  const key=typeof env.NASA_API_KEY==="string"?env.NASA_API_KEY.trim():"";
- if(path==="/api/status")return json({status:"ok",version:"0.3.1",nasa_configured:!!key});
+ if(path==="/api/status")return json({status:"ok",version:"0.3.2",nasa_configured:!!key});
  if(path!=="/api/nasa/neo")return json({error:"Unknown API route"},404);
  if(!key)return json({error:"NASA_API_KEY is not configured in Cloudflare."},503);
  const day=new Date().toISOString().slice(0,10);

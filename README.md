@@ -21,3 +21,6 @@ Open `/explore.html` for ten local animated SVG illustrations. Run `node scripts
 
 ## Optional NASA secret — Workers v0.3.1
 Existing Workers deploy command remains unchanged. A small module Worker now handles only /api and /api/*; all existing static assets stay in public/. No new packages. After successful deployment, Settings > Variables and Secrets > Add > Secret > NASA_API_KEY > Deploy. Do not put the value in GitHub, browser code, vars or chat. `/api/status` returns only configured/not configured; `/api/nasa/neo` retrieves today's UTC asteroid feed with an allowlisted upstream and sanitized response. Missing key returns 503 without affecting the rest of COSMOS. No arbitrary URL or query forwarding. Edge cache is per location and is not a global quota guarantee; set Cloudflare rate limiting if public traffic warrants it. Run `node scripts/check-worker.mjs`. This update is for Workers, not Pages Functions. Live deployment/API access still needs verification.
+
+### v0.3.2 API link compatibility
+Incidental client query parameters are ignored; credentials in URL parameters are rejected. NASA requests use only the configured secret and fixed UTC day. Cache identity remains independent of client query strings.
