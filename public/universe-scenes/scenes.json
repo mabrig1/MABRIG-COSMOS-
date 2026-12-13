@@ -1,0 +1,82 @@
+[
+  {
+    "id": "earth-moon",
+    "title": "Earth and the Moon",
+    "tag": "01 · HOME",
+    "desc": "Our home planet and its gravitationally bound satellite. The Moon is about 384,400 km away on average. Neither expands with cosmic expansion.",
+    "fact": "Earth diameter ≈ 12,742 km",
+    "motion": "Moon orbit, atmospheric glow"
+  },
+  {
+    "id": "solar-system",
+    "title": "The Solar System",
+    "tag": "02 · OUR STAR",
+    "desc": "Eight planets orbit the Sun. The Sun is approximately 109 Earth diameters across; the displayed planet sizes and orbit radii are exaggerated for visibility.",
+    "fact": "Sun diameter ≈ 1.39 million km",
+    "motion": "Independent planetary orbits"
+  },
+  {
+    "id": "milky-way",
+    "title": "The Milky Way",
+    "tag": "03 · HOME GALAXY",
+    "desc": "Our solar system is embedded in a spiral galaxy roughly 100,000 light-years across. Sagittarius A* lies at the Galactic center, not at the center of the universe.",
+    "fact": "Sun ≈ 26,000 light-years from the Galactic center",
+    "motion": "Slow spiral rotation"
+  },
+  {
+    "id": "local-group",
+    "title": "Galaxies and the Local Group",
+    "tag": "04 · GALACTIC NEIGHBORS",
+    "desc": "The Milky Way, Andromeda and Triangulum are part of a gravitationally bound group. Nearby galaxies need not recede according to the Hubble flow.",
+    "fact": "Andromeda ≈ 2.5 million light-years away",
+    "motion": "Drifting galaxies"
+  },
+  {
+    "id": "nebula",
+    "title": "Stellar Nurseries",
+    "tag": "05 · STAR FORMATION",
+    "desc": "Stars form when dense regions of molecular clouds collapse under gravity. Radiation and winds from young stars sculpt surrounding gas.",
+    "fact": "Star formation is driven by gravitational collapse",
+    "motion": "Pulsing protostars and drifting gas"
+  },
+  {
+    "id": "black-hole",
+    "title": "Black Holes and Spacetime",
+    "tag": "06 · EXTREME GRAVITY",
+    "desc": "A black hole has an event horizon beyond which light cannot escape to a distant observer. Luminous accretion material is outside the horizon. This illustration is not a ray-traced solution.",
+    "fact": "Schwarzschild radius ≈ 2.95 km per solar mass",
+    "motion": "Accretion highlights and lensing arcs"
+  },
+  {
+    "id": "waves",
+    "title": "Gravitational Waves",
+    "tag": "07 · RIPPLING SPACETIME",
+    "desc": "Accelerating asymmetric masses can generate ripples in spacetime. Compact binary mergers are observed using gravitational-wave detectors.",
+    "fact": "Gravitational waves propagate at light speed in general relativity",
+    "motion": "Outgoing wavefronts, orbiting binary"
+  },
+  {
+    "id": "cosmic-web",
+    "title": "The Cosmic Web",
+    "tag": "08 · LARGE-SCALE STRUCTURE",
+    "desc": "Matter is arranged in filaments, clusters and vast voids. Dark matter is inferred from gravity and contributes to structure formation; the glowing filaments are a schematic, not direct dark matter light.",
+    "fact": "Dark matter interacts gravitationally",
+    "motion": "Glowing filaments and cluster pulses"
+  },
+  {
+    "id": "dark-energy",
+    "title": "Dark Energy and Expanding Space",
+    "tag": "09 · THE GREAT UNKNOWN",
+    "desc": "On sufficiently large scales, space expands between unbound galaxies. Dark energy is the name for the component associated with accelerated expansion. It is not a visible substance or a central explosion.",
+    "fact": "No known physical center of cosmic expansion",
+    "motion": "Grid separation around a selectable observer"
+  },
+  {
+    "id": "observable-universe",
+    "title": "The Observable Universe",
+    "tag": "10 · THE COSMIC HORIZON",
+    "desc": "The observable universe is the region from which signals have had time to reach us. Its present-day comoving diameter is approximately 93 billion light-years. The entire universe may extend far beyond it.",
+    "fact": "Age ≈ 13.8 billion years",
+    "motion": "Pulsing horizon and cosmic web"
+  }
+]

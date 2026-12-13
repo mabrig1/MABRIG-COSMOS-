@@ -15,3 +15,6 @@ See docs/ARCHITECTURE.md and research/README.md. No live deployment or new scien
 
 ## Observatory v0.2
 Open `/observatory.html`. See docs/OBSERVATORY.md for APIs, upstream commits and checks.
+
+## Explore the Universe Engine v0.3
+Open `/explore.html` for ten local animated SVG illustrations. Run `node scripts/check-explore.mjs`. Motion controls, optional automatic tour, and selectable expansion observer. Educational illustrations, not research-grade simulations. No build changes or external assets.
