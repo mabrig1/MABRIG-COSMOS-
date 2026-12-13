@@ -1,0 +1,14 @@
+# MABRIG COSMOS — Cloudflare static-first starter
+
+Production target: https://cosmos.mabrigkorie.com (not yet connected). Scientific prototype v0.1. No npm dependencies, secrets, database, external runtime APIs or framework compilation required.
+
+## Deploy with Cloudflare Pages
+Workers & Pages > Create > Pages > Connect to Git. Select mabrig1/MABRIG-COSMOS- and main. Framework preset None; root repository root; build command blank (or exit 0 if required); output directory public. No environment variables. Verify pages.dev before adding cosmos.mabrigkorie.com under Custom domains. Ensure the .com zone, not .org.
+
+## Alternative: Workers Static Assets
+Use the supplied wrangler.jsonc. No script entrypoint, bindings or production route required. Run npx wrangler@4 deploy --dry-run then npx wrangler@4 deploy from repository root, with Cloudflare authentication and a compatible Wrangler release. For Workers Builds choose no custom build command and deploy command npx wrangler@4 deploy. Pin a tested exact Wrangler version before CI automation. Add the custom domain after verifying workers.dev. Do not connect the same hostname to both hosting options.
+
+## Verification
+Run node scripts/check.mjs using Node 22. Serve public with python -m http.server 8080 --directory public. Independent scientific check: cd research && python validate.py (NumPy, SciPy and Node required locally only). Never install scientific dependencies in the Cloudflare build. Review any regenerated validation report before copying to public. Verify /, /health.json, /validation.json, missing route, controls, fit and CSV export on preview. Roll back to a known good version on failure.
+
+See docs/ARCHITECTURE.md and research/README.md. No live deployment or new scientific law claimed.

@@ -1,0 +1,10 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-cIonOCC54Op6kimn9Fmbj3/Jl6gHoqyKu5+11Qt2XpE='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+/index.html
+  Cache-Control: no-cache
+/health.json
+  Cache-Control: no-cache

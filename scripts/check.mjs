@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {readFileSync, readdirSync, statSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {createRequire} from 'node:module';
+import vm from 'node:vm';
+const read = name => readFileSync(new URL('../'+name, import.meta.url),'utf8');
+const html=read('public/index.html');
+const script=html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+assert.ok(script);
+new vm.Script(script);
+assert.ok(script.includes(read('research/engine.js').trim()),'Inline physics engine must match tested source');
+const hash=createHash('sha256').update(script).digest('base64');
+assert.ok(read('public/_headers').includes("'sha256-"+hash+"'"),'CSP script hash must match');
+assert.ok(!/<script[^>]+src\s*=|<link[^>]+rel=["']stylesheet/i.test(html),'No external runtime dependencies');
+assert.equal(JSON.parse(read('public/health.json')).api_required,false);
+const require=createRequire(import.meta.url), engine=require('../research/engine.js');
+const p={h0:67.4,om:.315,w:-1,rd:147.1};
+const a=engine.experiment(p,0,2,.025), b=engine.experiment(p,.2,2,.025);
+assert.ok(a.grid.every(x=>x.score===0));
+assert.equal(a.chi,b.chi);
+assert.ok(b.grid.every(x=>Number.isFinite(x.H)&&x.alt>x.base));
+assert.ok(Math.abs(a.chi-28.78)<.02);
+assert.equal(JSON.parse(read('public/validation.json')).status,'PASS');
+assert.equal(read('public/validation.json'),read('research/validation.json'));
+const allowed=new Set(['index.html','404.html','_headers','health.json','validation.json']);
+for(const f of readdirSync(new URL('../public/',import.meta.url))){assert.ok(allowed.has(f),'Unexpected published file: '+f);assert.ok(statSync(new URL('../public/'+f,import.meta.url)).size<25*1024*1024);}
+console.log('PASS: asset layout, syntax, engine parity, CSP hash, offline dependencies, null control, BAO invariance, finite growth, validation parity, public asset allowlist.');

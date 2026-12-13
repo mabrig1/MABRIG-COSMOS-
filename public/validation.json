@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "checks": [
+    "covariance positive definite",
+    "zero-modification null",
+    "identical BAO chi-square",
+    "positive/negative injection direction",
+    "RK4 convergence",
+    "independent SciPy growth agreement",
+    "independent full matrix BAO agreement"
+  ],
+  "max_growth_absolute_error": 8.882770379248228e-07,
+  "fiducial_bao_chi2": 28.775618033127152,
+  "independent_bao_fit_fixed_w_rd": {
+    "H0": 69.02771986184418,
+    "Omega_m": 0.2974617831379622,
+    "chi2": 10.271040911288361
+  },
+  "default_toy_best": {
+    "z": 0.1,
+    "H": 70.82662544128445,
+    "base": 0.44971823887490314,
+    "alt": 0.4813449621578154,
+    "score": 1.265068931316491
+  },
+  "limitations": "Numerical verification only; no growth observations, no statistical discovery claim."
+}
