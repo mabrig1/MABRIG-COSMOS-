@@ -5,6 +5,7 @@ const sources={
 gw:{url:()=> 'https://gwosc.org/api/v2/events?format=json&pagesize=12',home:'https://gwosc.org/api/'},
 gwv:{url:()=> 'https://gwosc.org/api/v2/event-versions?format=json&include-default-parameters=true&lastver=true&pagesize=12',home:'https://gwosc.org/api/'},
 gwr:{url:()=> 'https://gwosc.org/api/v2/runs?format=json&pagesize=12',home:'https://gwosc.org/api/'},
+neows:{url:()=> '/api/nasa/neo',home:'https://api.nasa.gov/'},
 nasaasset:{url:q=>'https://images-api.nasa.gov/asset/'+encodeURIComponent(q),home:'https://images.nasa.gov/'},
 nasa:{url:q=>'https://images-api.nasa.gov/search?'+new URLSearchParams({q,media_type:'image',page_size:'10'}),home:'https://images.nasa.gov/'},
 crossref:{url:q=>'https://api.crossref.org/works?'+new URLSearchParams({query:q,rows:'10',select:'DOI,title,published,container-title,type'}),home:'https://www.crossref.org/documentation/retrieve-metadata/rest-api/'},
@@ -19,6 +20,7 @@ function blackHole(m){if(!Number.isFinite(m)||m<1||m>1e11)throw Error('Enter 1�
 function safeUrl(v){try{const u=new URL(v);return u.protocol==='https:'?u.href:null}catch{return null}}
 function rowsFor(key,data){
 if(key==='gw'||key==='gwv'||key==='gwr'){if(!Array.isArray(data.results))throw Error('Unexpected GWOSC schema');return data.results.map(x=>[x.name||x.event_name||x.id||'Record',JSON.stringify(x).slice(0,600),safeUrl(x.detail_url||x.url)||'https://gwosc.org/eventapi/html/']);}
+if(key==='neows'){if(!Array.isArray(data.objects))throw Error('Unexpected NASA feed schema');return data.objects.map(o=>[o.name||'Asteroid','UTC '+data.date+' • miss distance '+(o.miss_distance_km===null?'unknown':Number(o.miss_distance_km).toLocaleString('en-US')+' km')+' • potentially hazardous classification: '+(o.potentially_hazardous?'yes':'no')+' (not an impact prediction)', 'https://cneos.jpl.nasa.gov/']);}
 if(key==='nasaasset'){if(!Array.isArray(data.collection?.items))throw Error('Unexpected NASA asset schema');return data.collection.items.map(x=>[String(x.href||'Asset'), 'NASA asset manifest entry',safeUrl(x.href)]);}
 if(key==='crossdoi')return rowsFor('crossref',{message:{items:[data.message]}});
 if(key==='datadoi')return rowsFor('datacite',{data:[data.data]});
