@@ -1,1 +1,36 @@
 :root{color-scheme:dark;--cyan:#66e2ff;--gold:#ffcb8a;--muted:#aebed6}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0,#222952,transparent 50%),#060c18;color:#edf3ff;font:15px system-ui,sans-serif}main{max-width:1250px;margin:auto;padding:26px}nav,.actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap}a{color:var(--cyan);overflow-wrap:anywhere}header{padding:25px 0}h1{font-size:clamp(38px,6vw,76px);line-height:1.05;margin:10px 0}h1 span{color:var(--cyan)}h2{margin:0;font-size:21px}p,footer{line-height:1.6}.tag{color:var(--cyan);font-size:12px;letter-spacing:.14em}.muted,footer,#state{color:var(--muted)}.panel,.card{background:#111c2e;border:1px solid #33465f;border-radius:14px;padding:18px;margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{min-width:0;margin:0}.card.wide{grid-column:1/-1}.top{display:flex;justify-content:space-between;gap:10px;align-items:center}.status{font-size:13px;color:var(--muted)}button{cursor:pointer;font:inherit;font-weight:700;background:var(--cyan);color:#091525;padding:10px 14px;border:0;border-radius:8px}button:disabled{opacity:.45;cursor:default}.record{padding:12px 0;border-bottom:1px solid #31425a;overflow-wrap:anywhere}.record p{margin:4px 0;color:var(--muted)}.photo{display:block;width:100%;max-height:400px;object-fit:contain;background:#070c15;border-radius:10px;margin:12px 0}.number{font-size:32px;color:var(--gold);font-weight:700}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px;border-bottom:1px solid #31425a;text-align:left}footer{padding:25px 0}@media(max-width:740px){main{padding:14px}.grid{grid-template-columns:1fr}.card.wide{grid-column:auto}.top{flex-wrap:wrap}}
+/* v0.4.1: observatory visual system */
+body{background:radial-gradient(ellipse at 90% 0,#192d55 0,transparent 50%),#050a14}
+nav{padding:14px 0;border-bottom:1px solid #28425d}nav a{font-size:13px;text-decoration:none;letter-spacing:.02em}nav a:first-child{font-weight:800;color:#fff}
+.hero{position:relative;overflow:hidden;isolation:isolate;min-height:355px;display:flex;align-items:center;margin:20px 0;border:1px solid #315572;border-radius:20px;background:#071322;padding:clamp(20px,4vw,52px)}
+#heroArt{position:absolute;inset:0;z-index:-2;overflow:hidden}#heroArt .space-art{width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#060c18f5 0,#060c18db 27%,#060c1880 58%,#060c1810 100%)}
+.heroCopy{max-width:660px}.hero h1{font-size:clamp(38px,5.7vw,72px);letter-spacing:-.045em;text-shadow:0 2px 18px #0008}.heroNote{color:#a7ccea;font-size:11px;letter-spacing:.13em}
+.panel,.card{background:linear-gradient(145deg,#121f33,#0a1322);border-color:#2b435e;box-shadow:0 14px 28px #0003}
+.card{padding:16px;overflow:hidden}.scene{height:180px;margin:-16px -16px 16px;overflow:hidden;position:relative;border-bottom:1px solid #314967;background:#030711}
+.scene .space-art{display:block;width:100%;height:100%;object-fit:cover}.card.wide .scene{height:230px}
+.visualNote{font-size:12px;color:#aebed6;margin:0 0 14px}
+#motion,#export{background:#172c43;color:#ccedff;border:1px solid #43607a}
+button:focus-visible,a:focus-visible{outline:2px solid #ffce80;outline-offset:3px}
+.star-twinkle{animation:twinkle 5s ease-in-out infinite alternate}.sun-glow{transform-origin:0 0;animation:glow 4s ease-in-out infinite}
+.planet-land{animation:land 11s ease-in-out infinite alternate}
+.solar-spin{transform-origin:0 0;animation:spin 26s linear infinite}
+.asteroid-flight{animation:flight 9s ease-in-out infinite}
+.galaxy-rotate{transform-origin:0 0;animation:galaxy 42s linear infinite}
+.satellite{animation:float 5s ease-in-out infinite alternate}
+.flow{animation:flow 1.8s linear infinite}
+.cme-wave{transform-origin:340px 160px;animation:cme 5s ease-in-out infinite}
+.flare-pulse,.aurora-pulse{animation:twinkle 2.7s ease-in-out infinite alternate}
+.particle-shower{animation:particles 3s linear infinite}
+.shock-front{animation:shock 4s ease-in-out infinite}
+@keyframes twinkle{from{opacity:.52}to{opacity:1}}@keyframes glow{0%,100%{opacity:.6;transform:scale(.95)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes land{from{transform:translateX(-8px)}to{transform:translateX(8px)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flight{0%{transform:translate(75px,270px) rotate(-12deg)}50%{transform:translate(340px,230px) rotate(80deg)}100%{transform:translate(720px,32px) rotate(160deg)}}
+@keyframes galaxy{from{transform:translate(400px,160px) rotate(0deg)}to{transform:translate(400px,160px) rotate(360deg)}}
+@keyframes float{to{transform:translate(-16px,12px)}}@keyframes flow{to{stroke-dashoffset:-40}}
+@keyframes cme{0%,100%{transform:scale(.88);opacity:.65}50%{transform:scale(1.12);opacity:1}}
+@keyframes particles{from{transform:translateX(-65px);opacity:.35}to{transform:translateX(90px);opacity:1}}
+@keyframes shock{0%,100%{transform:translateX(-30px);opacity:.55}50%{transform:translateX(35px);opacity:1}}
+.motion-paused .space-art *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.space-art *{animation:none!important}}
+@media(max-width:740px){.hero{min-height:300px}.hero::after{background:linear-gradient(90deg,#060c18e8,#060c1890)}.scene,.card.wide .scene{height:160px}}

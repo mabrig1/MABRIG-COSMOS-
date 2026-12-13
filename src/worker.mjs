@@ -20,7 +20,7 @@ for(const name of url.searchParams.keys()){
  if(/^(?:api[-_]?key|nasa[-_]?api[-_]?key|key|token|access[-_]?token|authorization|secret)$/i.test(name))return json({error:"Do not put credentials in URLs. Configure the Cloudflare secret instead."},400);
 }
  const key=typeof env.NASA_API_KEY==="string"?env.NASA_API_KEY.trim():"";
- if(path==="/api/status")return json({status:"ok",version:"0.4.0",nasa_configured:!!key});
+ if(path==="/api/status")return json({status:"ok",version:"0.4.1",nasa_configured:!!key});
  if(path.startsWith("/api/space/")&&spaceRoutes.includes(path.slice(11)))return handleSpace(path.slice(11),request,ctx,fetcher,cache);
  if(path!=="/api/nasa/neo")return json({error:"Unknown API route"},404);
  if(!key)return json({error:"NASA_API_KEY is not configured in Cloudflare."},503);

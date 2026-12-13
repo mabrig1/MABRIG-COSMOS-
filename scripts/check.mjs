@@ -25,3 +25,7 @@ assert.equal(read('public/validation.json'),read('research/validation.json'));
 const allowed=new Set(['index.html','404.html','_headers','health.json','validation.json','observatory.html','observatory.css','observatory.js','vendor','data','explore.html','explore.css','explore.js','universe-scenes','space.html','space.css','space.js']);
 for(const f of readdirSync(new URL('../public/',import.meta.url))){assert.ok(allowed.has(f),'Unexpected published file: '+f);assert.ok(statSync(new URL('../public/'+f,import.meta.url)).size<25*1024*1024);}
 console.log('PASS: asset layout, syntax, engine parity, CSP hash, offline dependencies, null control, BAO invariance, finite growth, validation parity, public asset allowlist.');
+
+assert.ok(read('public/_headers').includes("style-src 'self' 'unsafe-inline'"),'Same-origin CSS must be permitted');
+assert.ok(read('public/space.html').includes('id="motion"'));
+new vm.Script(read('public/space.js'));
