@@ -14,6 +14,7 @@ function rk4(w,z,duration,n){
  return rows;
 }
 function oscillator(w,z,duration,n){
+ if(!Number.isInteger(n)||n>5000)throw Error('Use at most 5000 coarse steps for the step-halving check.');
  const rows=rk4(w,z,duration,n);
  const fine=rk4(w,z,duration,n*2);let delta=0;
  for(let i=0;i<=n;i++)delta=Math.max(delta,Math.abs(rows[i][1]-fine[2*i][1]));
@@ -38,7 +39,7 @@ function predict(train,horizon,method){
 function forecast(rows,h){
  if(!Number.isInteger(h)||h<1||h>Math.min(100,Math.floor(rows.length/3)))throw Error('Horizon must be 1–100 and at most one third of observations.');
  const values=rows.map(r=>r[1]), train=values.slice(0,-h), test=values.slice(-h),dt=rows[1][0]-rows[0][0];
- const models=['naive','drift','ar1'].map(method=>{const predictions=predict(train,h,method),future=predict(values,h,method),errors=predictions.map((v,i)=>v-test[i]);if(![...predictions,...future,...errors].every(Number.isFinite))throw Error('Unstable forecast; rescale data or shorten horizon.');return {method,mae:mean(errors.map(Math.abs)),rmse:Math.sqrt(mean(errors.map(x=>x*x))),bias:mean(errors),predictions,future}});
+ const models=['naive','drift','ar1'].map(method=>{const predictions=predict(train,h,method),future=predict(values,h,method),errors=predictions.map((v,i)=>v-test[i]);if(![...predictions,...future,...errors,...errors.map(x=>x*x)].every(Number.isFinite))throw Error('Unstable forecast; rescale data or shorten horizon.');return {method,mae:mean(errors.map(Math.abs)),rmse:Math.sqrt(mean(errors.map(x=>x*x))),bias:mean(errors),predictions,future}});
  return {version:'1.0.0',method:'fixed chronological holdout; recursive multi-step predictions',horizon:h,trainCount:train.length,testCount:h,rows,futureTimes:Array.from({length:h},(_,i)=>rows.at(-1)[0]+dt*(i+1)),models};
 }
 const api={rk4,oscillator,parseSeries,forecast};if(typeof module==='object'&&module.exports)module.exports=api;else root.CosmosPhysics=api;
