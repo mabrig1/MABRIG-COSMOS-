@@ -40,6 +40,13 @@ ${titleLines}${subLines}
 </svg>`;
 }
 
+// 0. Front door: the site's own Milky Way scene.
+function home() {
+  const scene = read('public/universe-scenes/milky-way.svg').replace(/^<svg /, '<svg x="604" y="135" width="560" height="315" ');
+  const inner = `<rect x="600" y="131" width="568" height="323" rx="16" fill="none" stroke="#2b3953" stroke-width="2"/>${scene}`;
+  return frame(inner, {tag: 'SEE IT · UNDERSTAND IT · RESEARCH IT', title: ['Where are you', 'in the universe?'], sub: ['Animated scenes, plain-language tools', 'and an open lab on real data.']});
+}
+
 // 1. Lab: growth curves computed by research/engine.js at the page defaults.
 function lab() {
   const r = engine.experiment({h0: 67.4, om: .315, w: -1, rd: 147.1}, .2, 2, .025).grid;
@@ -87,7 +94,7 @@ function space() {
   return frame(inner, {tag: 'LIVE SPACE DATA · NASA', title: ['What did the Sun', 'do today?'], sub: ['Solar flares, coronal mass ejections,', 'asteroids and Earth from space.']});
 }
 
-const cards = {index: lab(), observatory: observatory(), explore: explore(), space: space()};
+const cards = {index: home(), lab: lab(), observatory: observatory(), explore: explore(), space: space()};
 mkdirSync(new URL('design/og/', root), {recursive: true});
 mkdirSync(new URL('public/og/', root), {recursive: true});
 const browser = await chromium.launch();
