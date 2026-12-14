@@ -52,3 +52,27 @@ export async function handleSpace(kind,request,ctx,fetcher=fetch,cache=globalThi
   return out;
  }catch{return j({error:'NASA source could not be retrieved',code:c.signal.aborted?'TIMEOUT':stage==='schema'?'SCHEMA':'NETWORK'},502)}finally{clearTimeout(timer)}
 }
+// RSS 2.0 feed assembled from the existing normalised space routes. Each source
+// is fetched through handleSpace (same allowlist, caching and sanitising); a
+// failing source is skipped, and the feed fails only when every source fails.
+const FEED_SOURCES=['apod','flr','cme','gst'];
+const xml=s=>String(s).replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));
+const rfc822=v=>{const d=new Date(v);return Number.isFinite(+d)?d.toUTCString():null};
+const SITE='https://cosmos.mabrigkorie.org';
+export function buildFeed(results,now=new Date()){
+ const items=[];
+ const add=(title,link,guid,date,description)=>items.push({title,link:link||SITE+'/space.html',guid,date:rfc822(date)?new Date(date):now,description});
+ const a=results.apod;if(a)add('NASA Astronomy Picture of the Day: '+a.title,a.article,'apod-'+a.date,a.date+'T00:00:00Z',(a.credit?'Credit: '+a.credit+'. ':'')+'Image credit and usage terms remain with the owner.');
+ for(const r of results.flr?.records||[])add('Solar flare'+(r.classification?' class '+r.classification:'')+(r.peak?', peak '+r.peak.replace('T',' ').replace('Z',' UTC'):''),r.link,'flr-'+r.id,r.peak||r.start,(r.location?'Source location '+r.location+'. ':'')+'Reported by NASA CCMC DONKI.');
+ for(const r of results.cme?.records||[])add('Coronal mass ejection'+(r.start?', '+r.start.replace('T',' ').replace('Z',' UTC'):''),r.link,'cme-'+r.id,r.start,(r.description||'Reported by NASA CCMC DONKI.').slice(0,400));
+ for(const r of results.gst?.records||[])add('Geomagnetic storm'+(r.max_kp!==null?', maximum Kp '+r.max_kp:''),r.link,'gst-'+r.id,r.start,'Reported by NASA CCMC DONKI.');
+ items.sort((x,y)=>y.date-x.date);
+ const body=items.slice(0,25).map(i=>`<item><title>${xml(i.title)}</title><link>${xml(i.link)}</link><guid isPermaLink="false">${xml(i.guid)}</guid><pubDate>${i.date.toUTCString()}</pubDate><description>${xml(i.description)}</description></item>`).join('');
+ return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>MABRIG COSMOS: today in space</title><link>${SITE}/space.html</link><description>NASA picture of the day, solar flares, coronal mass ejections and geomagnetic storms from the last seven UTC days. Historical observations, not forecasts or warnings.</description><language>en</language><lastBuildDate>${now.toUTCString()}</lastBuildDate><ttl>60</ttl>${body}</channel></rss>\n`;
+}
+export async function handleFeed(request,ctx,fetcher=fetch,cache=globalThis.caches?.default,now=new Date()){
+ const results={};let ok=0;
+ await Promise.all(FEED_SOURCES.map(async k=>{try{const r=await handleSpace(k,request,ctx,fetcher,cache,now);if(r.status===200){results[k]=await r.json();ok++}}catch{}}));
+ if(!ok)return j({error:'No NASA source could be retrieved for the feed',code:'FEED_UNAVAILABLE'},502);
+ return new Response(buildFeed(results,now),{headers:{'Content-Type':'application/rss+xml; charset=utf-8','X-Content-Type-Options':'nosniff','Cache-Control':'public, max-age=900, s-maxage=1800','Referrer-Policy':'no-referrer'}});
+}

@@ -1,4 +1,4 @@
-import {handleSpace,routes as spaceRoutes} from "./space.mjs";
+import {handleSpace,handleFeed,routes as spaceRoutes} from "./space.mjs";
 const JSON_HEADERS={"Content-Type":"application/json; charset=utf-8","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","Cache-Control":"no-store"};
 function json(body,status=200){return new Response(JSON.stringify(body),{status,headers:JSON_HEADERS});}
 function safeNumber(v){if(v===null||v===undefined||v==="")return null;const n=Number(v);return Number.isFinite(n)?n:null;}
@@ -21,6 +21,7 @@ for(const name of url.searchParams.keys()){
 }
  const key=typeof env.NASA_API_KEY==="string"?env.NASA_API_KEY.trim():"";
  if(path==="/api/status")return json({status:"ok",version:"0.4.1",nasa_configured:!!key});
+ if(path==="/api/space/feed.xml")return handleFeed(request,ctx,fetcher,cache);
  if(path.startsWith("/api/space/")&&spaceRoutes.includes(path.slice(11)))return handleSpace(path.slice(11),request,ctx,fetcher,cache);
  if(path!=="/api/nasa/neo")return json({error:"Unknown API route"},404);
  if(!key)return json({error:"NASA_API_KEY is not configured in Cloudflare."},503);

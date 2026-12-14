@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {normalizeSpace,handleSpace,routes} from '../src/space.mjs';
+import {normalizeSpace,handleSpace,handleFeed,buildFeed,routes} from '../src/space.mjs';
 assert.equal(routes.length,8);
 assert.equal(normalizeSpace('flr',[]).count,0);
 assert.equal(normalizeSpace('gst',[{gstID:'A',allKpIndex:[{kpIndex:7},{kpIndex:5}]}]).records[0].max_kp,7);
@@ -10,4 +10,14 @@ const now=new Date('2026-12-13T00:00:00Z');
 const r=await handleSpace('cme',new Request('https://example.org/api/space/cme?ref=browser'),null,async u=>{assert.equal(u,'https://ccmc.gsfc.nasa.gov/DONKI-API/get/CME?startDate=2026-12-07&endDate=2026-12-13');return new Response('[]')},null,now);
 assert.equal(r.status,200);assert.equal((await r.json()).count,0);
 const bad=await handleSpace('flr',new Request('https://example.org/api/space/flr'),null,async()=>new Response('',{status:429}),null,now);assert.equal((await bad.json()).code,'RATE_LIMIT');
-console.log('Space source fixture checks passed');
+// RSS feed: built from fixtures, escaped, ordered newest first, partial-failure tolerant.
+const feedFetch=async u=>{if(u.includes('/FLR?'))return new Response(JSON.stringify([{flrID:'F1',classType:'X1.2',peakTime:'2026-12-12T08:00Z',sourceLocation:'S10W20',link:'https://kauai.ccmc.gsfc.nasa.gov/DONKI/view/FLR/1/'}]));if(u.includes('/CME?'))return new Response(JSON.stringify([{activityID:'C1',startTime:'2026-12-10T01:00Z',note:'Fast <b>&</b> wide'}]));if(u.includes('/GST?'))return new Response('',{status:500});return new Response(JSON.stringify({title:'Nebula & stars',date:'2026-12-13',permalink:'https://science.nasa.gov/x'}))};
+const feed=await handleFeed(new Request('https://example.org/api/space/feed.xml'),null,feedFetch,null,now);
+assert.equal(feed.status,200);assert.match(feed.headers.get('content-type'),/application\/rss\+xml/);
+const rss=await feed.text();assert.ok(rss.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'));assert.ok(rss.trim().endsWith('</channel></rss>'));
+assert.equal((rss.match(/<item>/g)||[]).length,3);assert.ok(rss.includes('Nebula &amp; stars')&&rss.includes('Fast b &amp; wide')===false&&rss.includes('Fast &amp; wide'));
+assert.ok(rss.indexOf('Nebula')<rss.indexOf('Solar flare class X1.2')&&rss.indexOf('Solar flare')<rss.indexOf('Coronal mass ejection'),'newest first');
+assert.ok(rss.includes('not forecasts or warnings'));
+assert.equal((await handleFeed(new Request('https://example.org/api/space/feed.xml'),null,async()=>new Response('',{status:503}),null,now)).status,502);
+assert.equal(buildFeed({},now).includes('<item>'),false);
+console.log('Space source fixture checks passed, including the RSS feed');
