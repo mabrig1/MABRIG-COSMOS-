@@ -16,6 +16,7 @@ assert.equal((await handle(req('/api/nasa/neo','POST'),env,ctx,upstream,null)).s
 assert.equal((await handle(req('/api/unknown'),env,ctx,upstream,null)).status,404);
 assert.equal((await handle(req('/api/status?utm_source=chatgpt.com&ref=browser'),env,ctx,upstream,null)).status,200);
 assert.equal((await handle(req('/api/status?token=example'),env,ctx,upstream,null)).status,400);
+assert.equal((await handle(req('/api/space/feed.xml','POST'),env,ctx,upstream,null)).status,405);
 assert.equal(called,0);
 const res=await handle(req('/api/nasa/neo?utm_source=chatgpt.com&start_date=1900-01-01'),env,ctx,upstream,null);assert.equal(res.status,200);
 const body=await res.text();assert.ok(!body.includes(key));assert.equal(JSON.parse(body).objects[0].miss_distance_km,123);

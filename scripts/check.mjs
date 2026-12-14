@@ -4,7 +4,8 @@ import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import vm from 'node:vm';
 const read = name => readFileSync(new URL('../'+name, import.meta.url),'utf8');
-const html=read('public/index.html');
+// The research lab moved from index.html to lab.html; index.html is now the no-script front door.
+const html=read('public/lab.html');
 const script=html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 assert.ok(script);
 new vm.Script(script);
@@ -22,7 +23,7 @@ assert.ok(b.grid.every(x=>Number.isFinite(x.H)&&x.alt>x.base));
 assert.ok(Math.abs(a.chi-28.78)<.02);
 assert.equal(JSON.parse(read('public/validation.json')).status,'PASS');
 assert.equal(read('public/validation.json'),read('research/validation.json'));
-const allowed=new Set(['index.html','404.html','_headers','health.json','validation.json','observatory.html','observatory.css','observatory.js','vendor','data','explore.html','explore.css','explore.js','universe-scenes','space.html','space.css','space.js','favicon.svg','apple-touch-icon.png','og','robots.txt','sitemap.xml']);
+const allowed=new Set(['index.html','lab.html','404.html','_headers','health.json','validation.json','observatory.html','observatory.css','observatory.js','vendor','data','explore.html','explore.css','explore.js','universe-scenes','space.html','space.css','space.js','favicon.svg','apple-touch-icon.png','og','robots.txt','sitemap.xml']);
 for(const f of readdirSync(new URL('../public/',import.meta.url))){assert.ok(allowed.has(f),'Unexpected published file: '+f);assert.ok(statSync(new URL('../public/'+f,import.meta.url)).size<25*1024*1024);}
 console.log('PASS: asset layout, syntax, engine parity, CSP hash, offline dependencies, null control, BAO invariance, finite growth, validation parity, public asset allowlist.');
 
@@ -32,7 +33,7 @@ new vm.Script(read('public/space.js'));
 
 // Discoverability: head metadata, social cards, robots.txt and sitemap.xml.
 const site='https://cosmos.mabrigkorie.org';
-const pages={'index.html':'/','observatory.html':'/observatory.html','explore.html':'/explore.html','space.html':'/space.html'};
+const pages={'index.html':'/','lab.html':'/lab.html','observatory.html':'/observatory.html','explore.html':'/explore.html','space.html':'/space.html'};
 const png=name=>{const b=readFileSync(new URL('../public/'+name,import.meta.url));assert.equal(b.toString('latin1',1,4),'PNG',name+' must be a PNG');return [b.readUInt32BE(16),b.readUInt32BE(20)];};
 const meta=(h,attr,key)=>h.match(new RegExp('<meta '+attr+'="'+key.replace(/[.:]/g,'\\$&')+'" content="([^"]*)">'))?.[1];
 const seen={description:new Set(),title:new Set()};
@@ -54,7 +55,7 @@ assert.deepEqual(readdirSync(new URL('../public/og/',import.meta.url)).sort(),Ob
 assert.deepEqual(png('apple-touch-icon.png'),[180,180]);
 assert.ok(read('public/favicon.svg').startsWith('<svg ')&&!/<script|https?:\/\/(?!www.w3.org)/i.test(read('public/favicon.svg')));
 // JSON-LD is a data block: valid JSON, and the physics script stays the first bare <script>.
-const ld=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];assert.equal(ld.length,1,'index.html carries one JSON-LD block');
+const ld=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];assert.equal(ld.length,1,'lab.html carries one JSON-LD block');
 const ldj=JSON.parse(ld[0][1]);assert.equal(ldj['@type'],'SoftwareApplication');assert.equal(ldj.author.identifier,'https://orcid.org/0009-0003-5826-0606');
 const robots=read('public/robots.txt');assert.ok(/^User-agent: \*$/m.test(robots)&&/^Allow: \/$/m.test(robots));assert.ok(robots.includes('Sitemap: '+site+'/sitemap.xml'));
 // sitemap.xml: well-formed (declaration, balanced tags, no stray text) and lists exactly the published pages.
@@ -65,3 +66,21 @@ const stack=[];for(const m of sm.replace(/^<\?xml[^>]*\?>/,'').matchAll(/<(\/?)(
 assert.equal(stack.length,0,'sitemap tags must balance');assert.ok(sm.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
 assert.deepEqual([...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]).sort(),Object.values(pages).map(p=>site+p).sort(),'sitemap lists exactly the published pages');
 console.log('PASS: per-page titles, descriptions, canonical, Open Graph and Twitter cards, 1200x630 covers, icons, JSON-LD, robots.txt and well-formed sitemap.');
+
+// Front door: no script, no form controls, no Greek-letter notation, self-contained and under 100 KB.
+const home=read('public/index.html'),homeText=home.replace(/<svg[\s\S]*<\/svg>/,'').replace(/<style>[\s\S]*?<\/style>/,'').replace(/<[^>]+>/g,' ');
+assert.ok(Buffer.byteLength(home)<100*1024,'index.html must stay under 100 KB');
+assert.ok(!/<script(?![^>]*application\/ld\+json)/i.test(home)&&!/<(input|select|textarea|form|iframe|img)\b/i.test(home),'index.html: no script, form controls, iframes or images');
+assert.ok(!/\b(?:src|srcset)\s*=|<link[^>]+rel=["']stylesheet|url\(\s*['"]?https?:/i.test(home),'index.html: no subresource requests besides the icon');
+assert.ok(!/[\u0370-\u03ff\u1d00-\u1dbf]|chi-square|χ/i.test(homeText),'index.html: no Greek-letter notation or chi-square');
+assert.ok(home.includes(read('public/universe-scenes/milky-way.svg').trim()),'index.html must inline the Milky Way scene verbatim');
+for(const href of ['/explore.html','/observatory.html','/lab.html','/space.html','/api/space/feed.xml'])assert.ok(home.includes('href="'+href+'"'),'index.html links '+href);
+assert.equal((home.match(/class="door"/g)||[]).length,3,'exactly three doorways');
+assert.ok(home.includes('no new physical law is claimed'));
+// Lab: accessible chart tables, dashed modified-gravity curve, client-side result card; disclaimers intact.
+for(const id of ['expTable','growTable','scoreTable','card','cardStatus'])assert.ok(html.includes('id="'+id+'"'),'lab.html: '+id);
+assert.ok(script.includes("plot('grow',grid,['base','alt'],['#59d8f6','#ffc375'],'fσ₈',false,['','9 6'])"),'modified-gravity curve must be dashed');
+assert.ok(!/fetch\(|XMLHttpRequest|sendBeacon/.test(script),'lab script makes no network requests');
+for(const phrase of ['No new law is claimed','Illustrative, not detection','Baseline parameters are illustrative, not posterior estimates','Not a survey forecast, p-value, or evidence of modified gravity','Research boundaries'])assert.ok(html.includes(phrase),'disclaimer kept: '+phrase);
+assert.ok(read('public/_headers').includes('/lab.html\n  Cache-Control: no-cache'));
+console.log('PASS: front door under 100 KB with no script, controls, Greek notation or subresources; three doorways; lab tables, dashed curve, local result card and disclaimers.');

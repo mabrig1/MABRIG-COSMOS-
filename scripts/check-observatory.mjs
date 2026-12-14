@@ -22,4 +22,11 @@ for(const f of ['data/desi-dr2-mean.txt','data/desi-dr2-cov.txt','vendor/ASTRONO
 const rows=read('data/desi-dr2-mean.txt').trim().split(/\r?\n/).filter(x=>x.trim()&&!x.trim().startsWith('#'));
 assert.equal(rows.length,13);
 const cov=read('data/desi-dr2-cov.txt').trim().split(/\r?\n/).filter(x=>x.trim()&&!x.trim().startsWith('#')).map(x=>x.trim().split(/\s+/).map(Number));assert.equal(cov.length,13);assert.ok(cov.every(x=>x.length===13&&x.every(Number.isFinite)));
-console.log('PASS: vendored ephemeris and statistical libraries, Schwarzschild calculation, source parsers, DOM IDs and DESI dimensions. Live network not tested.');
+assert.match(o.explainHorizon(o.blackHole(10)[0]),/59\.1 km across: about 1\.4 times the length of a marathon/);
+assert.match(o.explainHorizon(o.blackHole(4e6)[0]),/23\.6 million km across: about 17 times the Sun's diameter/);
+assert.match(o.explainHorizon(o.blackHole(1e9)[0]),/5\.91 billion km across: about 39\.5 times the Earth–Sun distance/);
+assert.match(o.explainChi(10.27,11,1-j.chisquare.cdf(10.27,11),j.chisquare.inv(.95,11)),/about 51% of the time\. It is below.*not the probability that the model is true/);
+assert.match(o.explainSolar(['Sun','Moon','Venus','Mars'].map(b=>{const g=a.GeoVector(b,new Date('2026-12-13T00:00:00Z'),true);return {body:b,au:Math.hypot(g.x,g.y,g.z)}})),/sunlight took 8 min 1\d s.*nearest planet was Venus/);
+assert.match(o.explainData(12,40,'X'),/Showing 12 of 40 records from X.*not checked/);
+for(const id of ['bhExplain','statExplain','solarExplain'])assert.ok(html.includes('id="'+id+'" class="explain" aria-live="polite"'));
+console.log('PASS: vendored ephemeris and statistical libraries, Schwarzschild calculation, plain-language readings, source parsers, DOM IDs and DESI dimensions. Live network not tested.');
