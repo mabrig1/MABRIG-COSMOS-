@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below. Please also cite the DESI DR2 BAO results (arXiv:2503.14738) for the data."
+type: software
+title: "MABRIG COSMOS: a browser-based cosmological growth and BAO verification lab"
+abstract: >-
+  An open, dependency-free browser laboratory that compares a standard and a
+  phenomenological modified-gravity growth model sharing one expansion
+  history, against the 13 public DESI DR2 BAO measurements with their full
+  supplied covariance. Includes an independent SciPy validation harness.
+  Illustrative only: no growth data are fitted and no new law is claimed.
+authors:
+  - family-names: Korie
+    given-names: Mabrig
+    orcid: "https://orcid.org/0009-0003-5826-0606"
+    affiliation: "Independent Researcher, Nigeria"
+version: 0.5.0
+date-released: "2026-12-14"
+url: "https://cosmos.mabrigkorie.org"
+repository-code: "https://github.com/mabrig1/MABRIG-COSMOS-"
+license: MIT
+keywords:
+  - cosmology
+  - baryon acoustic oscillations
+  - BAO
+  - structure growth
+  - modified gravity
+  - DESI
+references:
+  - type: article
+    title: "DESI DR2 Results II: Measurements of Baryon Acoustic Oscillations and Cosmological Constraints"
+    authors:
+      - name: "DESI Collaboration"
+    identifiers:
+      - type: url
+        value: "https://arxiv.org/abs/2503.14738"
