@@ -45,3 +45,15 @@ assert.throws(()=>phys.forecast(data,21));assert.throws(()=>phys.parseSeries('0,
 const physicsUI=read('physics-ui.js');new vm.Script(physicsUI);new vm.Script(read('physics-engine.js'));
 for(const id of [...physicsUI.matchAll(/\$\('([^']+)'\)/g)].map(m=>m[1]))assert.ok(html.includes('id="'+id+'"'),'Missing '+id);
 console.log('PASS: physics oscillator, convergence, energy, forecast holdout, validation, DOM IDs.');
+
+const box=phys.quantumSpectrum('box',1,200,4),harmonic=phys.quantumSpectrum('harmonic',8,400,4);
+assert.ok(box.levels.every(l=>l.absoluteReferenceError<.002&&l.gridDifference>0));
+assert.ok(harmonic.levels.every(l=>l.absoluteReferenceError<.002));
+assert.throws(()=>phys.quantumSpectrum('bad',1,200,4));
+const tone=Array.from({length:256},(_,i)=>[i/64,3*Math.sin(2*Math.PI*8*i/64)+5]);
+const rect=phys.spectralAnalysis(tone,'rectangular'),hann=phys.spectralAnalysis(tone,'hann');
+assert.equal(rect.peakFrequency,8);assert.ok(Math.abs(rect.peakAmplitude-3)<1e-10);
+assert.ok(Math.abs(hann.peakAmplitude-3)<.001);assert.equal(rect.nyquist,32);
+assert.equal(phys.spectralAnalysis(tone.map(r=>[r[0],5]),'hann').peakFrequency,null);
+assert.throws(()=>phys.spectralAnalysis(tone.map((r,i)=>[r[0]+(i===5?.01:0),r[1]]),'hann'));
+console.log('PASS: quantum eigenspectrum, grid refinement, DFT tone recovery and input validation.');
