@@ -42,5 +42,31 @@ function forecast(rows,h){
  const models=['naive','drift','ar1'].map(method=>{const predictions=predict(train,h,method),future=predict(values,h,method),errors=predictions.map((v,i)=>v-test[i]);if(![...predictions,...future,...errors,...errors.map(x=>x*x)].every(Number.isFinite))throw Error('Unstable forecast; rescale data or shorten horizon.');return {method,mae:mean(errors.map(Math.abs)),rmse:Math.sqrt(mean(errors.map(x=>x*x))),bias:mean(errors),predictions,future}});
  return {version:'1.0.0',method:'fixed chronological holdout; recursive multi-step predictions',horizon:h,trainCount:train.length,testCount:h,rows,futureTimes:Array.from({length:h},(_,i)=>rows.at(-1)[0]+dt*(i+1)),models};
 }
-const api={rk4,oscillator,parseSeries,forecast};if(typeof module==='object'&&module.exports)module.exports=api;else root.CosmosPhysics=api;
+
+// Dimensionless stationary Schrodinger Hamiltonian: -1/2 d²/dx² + V(x).
+function quantumSpectrum(kind,L,n,k){
+ if(!['box','harmonic'].includes(kind)||!Number.isFinite(L)||L<.5||L>20||!Number.isInteger(n)||n<40||n>1000||!Number.isInteger(k)||k<1||k>8)throw Error('Select a valid potential, half-width 0.5–20, 40–1000 interior points and 1–8 levels.');
+ function solve(N){
+  const dx=2*L/(N+1),off=-.5/(dx*dx),diag=Array.from({length:N},(_,i)=>1/(dx*dx)+(kind==='harmonic'?.5*(-L+(i+1)*dx)**2:0));
+  let lower=Math.min(...diag)-2*Math.abs(off)-1,upper=Math.max(...diag)+2*Math.abs(off)+1;
+  function count(e){let p=diag[0]-e,c=0;const tiny=1e-12*Math.max(1,Math.abs(off));if(Math.abs(p)<tiny)p=-tiny;if(p<0)c++;for(let i=1;i<N;i++){p=diag[i]-e-off*off/p;if(Math.abs(p)<tiny)p=-tiny;if(p<0)c++;}return c}
+  const energies=Array.from({length:k},(_,j)=>{let a=lower,b=upper;for(let i=0;i<65;i++){const m=(a+b)/2;if(count(m)<=j)a=m;else b=m}return(a+b)/2});
+  return {dx,energies};
+ }
+ const coarse=solve(n),fine=solve(2*n+1);
+ const levels=coarse.energies.map((energy,i)=>{const reference=kind==='box'?(i+1)**2*Math.PI**2/(8*L*L):i+.5;return {level:i,energy,fineEnergy:fine.energies[i],reference,absoluteReferenceError:Math.abs(fine.energies[i]-reference),gridDifference:Math.abs(energy-fine.energies[i])}});
+ return {version:'1.1.0',experiment:'stationary quantum spectrum',method:'central finite differences; Sturm count and eigenvalue bisection',units:'dimensionless hbar=m=1; oscillator omega=1',boundary:'Dirichlet at ±L',parameters:{kind,L,n,k},coarseSpacing:coarse.dx,fineSpacing:fine.dx,referenceNote:kind==='harmonic'?'Reference is the infinite-domain harmonic oscillator; finite-domain truncation also affects error.':'Reference is the exact continuum infinite well of width 2L.',levels};
+}
+function spectralAnalysis(rows,windowKind){
+ if(!Array.isArray(rows)||rows.length<30||rows.length>5000||!['hann','rectangular'].includes(windowKind))throw Error('Use 30–5000 samples and a valid window.');
+ const n=rows.length,dt=rows[1][0]-rows[0][0];
+ if(!(dt>0)||!rows.every((r,i)=>Array.isArray(r)&&r.length===2&&r.every(Number.isFinite)&&Math.abs(r[1])<=1e100&&(i===0||Math.abs((r[0]-rows[i-1][0])-dt)<=1e-6*dt)))throw Error('Equally spaced, finite observations required.');
+ const mu=mean(rows.map(r=>r[1])),win=rows.map((_,i)=>windowKind==='hann'?.5-.5*Math.cos(2*Math.PI*i/(n-1)):1),sumW=win.reduce((a,b)=>a+b,0),y=rows.map((r,i)=>(r[1]-mu)*win[i]);
+ const bins=[];for(let k=0;k<=Math.floor(n/2);k++){let re=0,im=0;for(let i=0;i<n;i++){const a=2*Math.PI*k*i/n;re+=y[i]*Math.cos(a);im-=y[i]*Math.sin(a)}const factor=k===0||(n%2===0&&k===n/2)?1:2;bins.push([k/(n*dt),factor*Math.hypot(re,im)/sumW]);}
+ if(!bins.every(r=>r.every(Number.isFinite)))throw Error('Nonfinite spectrum; rescale input.');
+ const peak=bins.slice(1).reduce((a,b)=>b[1]>a[1]?b:a);
+ return {version:'1.1.0',experiment:'spectral analysis',method:'direct one-sided DFT amplitude, mean removed and coherent-gain corrected',window:windowKind,samples:n,sampleSpacing:dt,frequencyResolution:1/(n*dt),nyquist:1/(2*dt),removedMean:mu,peakFrequency:peak[1]>0?peak[0]:null,peakAmplitude:peak[1],columns:['frequency_per_time_unit','amplitude_in_input_units'],bins,rows};
+}
+
+const api={rk4,oscillator,parseSeries,forecast,quantumSpectrum,spectralAnalysis};if(typeof module==='object'&&module.exports)module.exports=api;else root.CosmosPhysics=api;
 })(typeof globalThis==='object'?globalThis:this);
