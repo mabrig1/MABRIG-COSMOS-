@@ -30,3 +30,30 @@ assert.match(o.explainSolar(['Sun','Moon','Venus','Mars'].map(b=>{const g=a.GeoV
 assert.match(o.explainData(12,40,'X'),/Showing 12 of 40 records from X.*not checked/);
 for(const id of ['bhExplain','statExplain','solarExplain'])assert.ok(html.includes('id="'+id+'" class="explain" aria-live="polite"'));
 console.log('PASS: vendored ephemeris and statistical libraries, Schwarzschild calculation, plain-language readings, source parsers, DOM IDs and DESI dimensions. Live network not tested.');
+
+const trip=o.cosmicJourney(1,'ly',60);assert.ok(Math.abs(trip.lightSeconds/31557600-1)<1e-12);assert.ok(Math.abs(trip.earthSeconds/31557600-5/3)<1e-12);assert.ok(Math.abs(trip.shipSeconds/31557600-4/3)<1e-12);assert.ok(Math.abs(trip.gamma-1.25)<1e-12);assert.ok(Math.abs(o.cosmicJourney(384400,'km',10).lightSeconds-1.28222)<.0001);for(const args of [[1,'ly',100],[1,'ly',0],[-1,'km',50],[1,'bad',50],[Infinity,'au',50]])assert.throws(()=>o.cosmicJourney(...args));assert.ok(o.cosmicJourney(1,'au',99.999).shipSeconds<o.cosmicJourney(1,'au',99.999).earthSeconds);assert.match(o.missionDuration(60),/1 minutes/);console.log('PASS: mission control light-time, relativistic proper time, boundary rejection and near-light-speed behavior.');
+
+const phys=require('../public/physics-engine.js');
+const osc=phys.oscillator(2,0,20,400);
+assert.ok(osc.maxRelativeEnergyChange<.00001);
+assert.ok(Math.abs(osc.rows.at(-1)[1]-Math.cos(40))<.00004);
+assert.ok(osc.maxPositionStepHalvingDifference<.00004);
+assert.ok(phys.oscillator(2,.05,20,400).finalRelativeEnergyChange<0);
+const data=phys.parseSeries('time,value\n'+Array.from({length:60},(_,i)=>i+','+(3*i+2)).join('\n'));
+const fc=phys.forecast(data,12);assert.equal(fc.trainCount,48);assert.equal(fc.models[1].rmse,0);assert.ok(fc.models[2].rmse<1e-9);
+assert.throws(()=>phys.forecast(data,21));assert.throws(()=>phys.parseSeries('0,1'));assert.throws(()=>phys.oscillator(2,0,20,5001));
+const physicsUI=read('physics-ui.js');new vm.Script(physicsUI);new vm.Script(read('physics-engine.js'));
+for(const id of [...physicsUI.matchAll(/\$\('([^']+)'\)/g)].map(m=>m[1]))assert.ok(html.includes('id="'+id+'"'),'Missing '+id);
+console.log('PASS: physics oscillator, convergence, energy, forecast holdout, validation, DOM IDs.');
+
+const box=phys.quantumSpectrum('box',1,200,4),harmonic=phys.quantumSpectrum('harmonic',8,400,4);
+assert.ok(box.levels.every(l=>l.absoluteReferenceError<.002&&l.gridDifference>0));
+assert.ok(harmonic.levels.every(l=>l.absoluteReferenceError<.002));
+assert.throws(()=>phys.quantumSpectrum('bad',1,200,4));
+const tone=Array.from({length:256},(_,i)=>[i/64,3*Math.sin(2*Math.PI*8*i/64)+5]);
+const rect=phys.spectralAnalysis(tone,'rectangular'),hann=phys.spectralAnalysis(tone,'hann');
+assert.equal(rect.peakFrequency,8);assert.ok(Math.abs(rect.peakAmplitude-3)<1e-10);
+assert.ok(Math.abs(hann.peakAmplitude-3)<.001);assert.equal(rect.nyquist,32);
+assert.equal(phys.spectralAnalysis(tone.map(r=>[r[0],5]),'hann').peakFrequency,null);
+assert.throws(()=>phys.spectralAnalysis(tone.map((r,i)=>[r[0]+(i===5?.01:0),r[1]]),'hann'));
+console.log('PASS: quantum eigenspectrum, grid refinement, DFT tone recovery and input validation.');
