@@ -3,3 +3,5 @@
 .mission{background:radial-gradient(ellipse at 95% 0,#28305c,transparent 60%),#111c2e;border-color:#526da0}.mission-bar{display:grid;grid-template-columns:1fr;gap:5px;margin:12px 0}.mission-bar progress{width:100%;height:14px;accent-color:var(--cyan)}.mission-bar span:last-child{color:var(--gold);font-variant-numeric:tabular-nums}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 #physSeries{width:100%;display:block;background:#0a1423;border:1px solid #45617e;border-radius:8px;color:var(--ink);font:14px monospace;padding:10px;resize:vertical}#physicsSummary{overflow-wrap:anywhere}#physicsPlot{max-width:800px}
+
+#spectralSeries{width:100%;display:block;background:#0a1423;border:1px solid #45617e;border-radius:8px;color:var(--ink);font:14px monospace;padding:10px;resize:vertical}#spectralPlot{max-width:800px}#quantumRows td{font-variant-numeric:tabular-nums}
